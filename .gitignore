@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+numdeck.sqlite3
+numdeck.sqlite3-*
+*.log
+*.pid
+.DS_Store

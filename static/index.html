@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>NumDeck — Public Number &amp; SMS Radar</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">ND</div>
+      <div>
+        <h1>NumDeck</h1>
+        <div class="tagline">Public number &amp; SMS radar</div>
+      </div>
+    </div>
+    <div class="live-pill" id="livePill" title="Live updates">
+      <span class="pulse-dot" id="liveDot"></span>
+      <span id="liveText">connecting</span>
+    </div>
+  </div>
+  <div class="status-line" id="statusLine">
+    <span class="chip">Starting…</span>
+  </div>
+</header>
+
+<main>
+  <section class="stats" aria-label="Feed statistics">
+    <div class="stat-card">
+      <div class="stat-label">Numbers</div>
+      <div class="stat-value" id="statNumbers">—</div>
+      <div class="stat-sub" id="statNumbersSub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">SMS stored</div>
+      <div class="stat-value" id="statMessages">—</div>
+      <div class="stat-sub" id="statMessagesSub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Countries</div>
+      <div class="stat-value" id="statCountries">—</div>
+      <div class="stat-sub" id="statCountriesSub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Added 24h</div>
+      <div class="stat-value" id="statAdded">—</div>
+      <div class="stat-sub" id="statAddedSub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">SMS 24h</div>
+      <div class="stat-value" id="statSms24">—</div>
+      <div class="stat-sub" id="statSms24Sub">—</div>
+    </div>
+    <div class="stat-card watch-stat" id="watchStat">
+      <div class="stat-label">Watchlist</div>
+      <div class="stat-value" id="statWatch">—</div>
+      <div class="stat-sub" id="statWatchSub">—</div>
+    </div>
+  </section>
+
+  <section class="recent-panel">
+    <div class="section-head">
+      <h2>Live SMS</h2>
+      <span class="section-meta" id="recentMeta">loading…</span>
+    </div>
+    <div class="recent-list" id="recentList">
+      <div class="loading">Loading recent messages…</div>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Filters">
+    <div class="field country-field">
+      <label for="country">Country</label>
+      <select id="country"><option value="">All countries</option></select>
+    </div>
+    <div class="field search-field">
+      <label for="q">Search</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Phone, country, sender, SMS text, code… ( / )">
+    </div>
+    <div class="field">
+      <label for="sort">Sort</label>
+      <select id="sort">
+        <option value="latest">Latest numbers</option>
+        <option value="last_sms">Last SMS received</option>
+        <option value="messages">Most messages</option>
+        <option value="released">Latest released</option>
+        <option value="phone">Phone number</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status">
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+        <option value="all">All</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="perPage">Per page</label>
+      <select id="perPage">
+        <option value="24">24</option>
+        <option value="50" selected>50</option>
+        <option value="100">100</option>
+      </select>
+    </div>
+    <div class="toggles">
+      <label class="toggle"><input id="onlySms" type="checkbox"><span>Has SMS</span></label>
+      <label class="toggle"><input id="onlyNew" type="checkbox"><span>New only</span></label>
+      <label class="toggle"><input id="onlyCode" type="checkbox"><span>Has code</span></label>
+      <label class="toggle"><input id="watchedOnly" type="checkbox"><span>Watchlist</span></label>
+    </div>
+  </section>
+
+  <div class="summary-bar">
+    <div class="summary" id="summary">Loading numbers…</div>
+    <div class="summary-actions">
+      <button id="refreshBtn" class="secondary" type="button">Refresh now</button>
+      <button id="exportBtn" class="secondary" type="button">Export CSV</button>
+    </div>
+  </div>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="pager" id="pager"></div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div class="modal-title-wrap">
+        <img id="modalFlag" class="flag modal-flag" alt="" loading="lazy">
+        <div class="modal-title-text">
+          <h2 id="modalTitle">Number</h2>
+          <div class="sub" id="modalSub"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="modalWatch" class="icon-btn" type="button" title="Toggle watchlist">☆</button>
+        <button id="modalCopy" class="secondary with-icon" type="button" title="Copy number">
+          <svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>Copy number</span>
+        </button>
+        <button id="modalCopyAll" class="secondary with-icon" type="button" title="Copy all SMS as text" disabled>
+          <svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>Copy all</span>
+        </button>
+        <button id="modalExport" class="secondary" type="button">Export CSV</button>
+        <button id="modalRefresh" class="secondary" type="button">Refresh</button>
+        <button id="modalClose" class="secondary" type="button">Close</button>
+      </div>
+    </div>
+    <div class="modal-status" id="modalStatus"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
